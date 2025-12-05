@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>MixTree – All Races Editor</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: #020617;
+      color: #e5e7eb;
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 320px;
+      background: #020617;
+      border-right: 1px solid #1f2937;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .main {
+      flex: 1;
+      padding: 16px;
+      box-sizing: border-box;
+      overflow: auto;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #020617 100%);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 span.logo {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      letter-spacing: .08em;
+      margin: 14px 0 4px;
+    }
+    label.small {
+      font-size: 11px;
+      color: #9ca3af;
+      display: block;
+      margin-bottom: 2px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    select:focus, input:focus {
+      outline: 1px solid #22c55e;
+      border-color: #22c55e;
+    }
+    .hint {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 6px;
+    }
+    .card {
+      background: rgba(15, 23, 42, .9);
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, .8);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .hench-name {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .hench-meta {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .badge {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      background: #020617;
+      border: 1px solid #374151;
+      color: #9ca3af;
+    }
+    .race-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .race-animal { background: rgba(45, 212, 191, .2); color: #a7f3d0; }
+    .race-dragon { background: rgba(248, 113, 113, .2); color: #fecaca; }
+    .race-insect { background: rgba(250, 204, 21, .2); color: #facc15; }
+    .race-metal  { background: rgba(96, 165, 250, .2); color: #bfdbfe; }
+    .race-plant  { background: rgba(52, 211, 153, .2); color: #bbf7d0; }
+    .race-devil  { background: rgba(248, 113, 113, .3); color: #fecaca; }
+    .race-mystery{ background: rgba(168, 85, 247, .3); color: #e9d5ff; }
+    .race-bird   { background: rgba(56, 189, 248, .3); color: #bae6fd; }
+
+    .tree-container {
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 4px 0;
+      position: relative;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .hench-node {
+      margin: 8px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      background: radial-gradient(circle at top left, rgba(15,23,42,.98), rgba(15,23,42,.9));
+      box-shadow: 0 10px 24px rgba(15,23,42,.8);
+      display: inline-block;
+      min-width: 260px;
+      position: relative;
+      vertical-align: top;
+    }
+
+    .hench-node::before {
+      content: "";
+      position: absolute;
+      top: -16px;
+      left: 18px;
+      width: 2px;
+      height: 16px;
+      background: rgba(55,65,81,.6);
+    }
+
+    .hench-node.root-node::before {
+      content: none;
+    }
+
+    .hench-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hench-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hench-title-text {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hench-title-text span:first-child {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .hench-id {
+      font-size: 10px;
+      color: #6b7280;
+    }
+
+    .toggle-btn {
+      border: 1px solid #374151;
+      background: #020617;
+      color: #9ca3af;
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .toggle-btn:hover {
+      border-color: #22c55e;
+      color: #e5e7eb;
+    }
+
+    .hench-body {
+      border-top: 1px solid #1f2937;
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+
+    .hench-body.collapsed {
+      display: none;
+    }
+
+    .recipes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recipe-block {
+      border-radius: 8px;
+      border: 1px dashed #374151;
+      padding: 6px 8px;
+      background: rgba(15,23,42,.85);
+    }
+
+    .recipe-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .recipe-index {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .recipe-mainline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hench-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: rgba(15,23,42,.95);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .hench-chip .name {
+      font-weight: 500;
+    }
+
+    .hench-chip .race {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      opacity: .9;
+    }
+
+    .chip-main { border-color: #22c55e33; }
+    .chip-sub  { border-color: #0ea5e933; }
+
+    .chip-main-label,
+    .chip-sub-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #9ca3af;
+    }
+
+    .recipe-operator {
+      font-size: 14px;
+      color: #9ca3af;
+      padding: 0 2px;
+    }
+
+    .recipe-arrow {
+      font-size: 16px;
+      color: #22c55e;
+    }
+
+    .recipe-children {
+      border-left: 1px dashed #374151;
+      margin-left: 12px;
+      padding-left: 10px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .hench-leaf {
+      font-size: 11px;
+      color: #6b7280;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.9);
+      border: 1px dashed #374151;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hench-leaf-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      opacity: .6;
+    }
+
+    .unknown {
+      color: #f97373;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>
+      <span class="logo"></span>
+      MixTree – Editor Geral
+    </h1>
+
+    <div class="section-title">Raça</div>
+    <label class="small">Filtrar lista de henchs pela raça</label>
+    <select id="raceFilter"></select>
+
+    <div class="section-title">Hench alvo</div>
+    <label class="small">Escolha o hench para montar a árvore</label>
+    <select id="henchSelect"></select>
+
+    <div class="section-title">Busca rápida</div>
+    <input id="searchInput" type="text" placeholder="Filtrar por nome (ex: NeoPongo, GunSmash-X, FairyFly...)" />
+
+    <p class="hint">
+      • Use a raça para filtrar a lista principal.<br>
+      • Escolha um hench para ver todas as receitas até os henchs base (qualquer raça).<br>
+      • Clique no botão ao lado do nome para recolher/expandir um nó.
+    </p>
+  </aside>
+
+  <main class="main">
+    <section id="infoCard" class="card" style="display:none;"></section>
+    <section id="treeCard" class="card" style="display:none;">
+      <div class="card-header">
+        <div>
+          <div class="hench-name" id="treeTitle"></div>
+          <div class="hench-meta" id="treeSubtitle"></div>
+        </div>
+        <span class="badge">Árvore de Mix</span>
+      </div>
+      <div id="treeContainer" class="tree-container"></div>
+    </section>
+  </main>
+
+  <script>
+    /****************************************************
+     * DADOS – HENCHS
+     ****************************************************/
+
+    const HENCHS = [
+      /* ------------ DRAGON (todos) ------------ */
+      { id: "dragon_boardgon",      name: "Boardgon",      race: "dragon" },
+      { id: "dragon_armored",       name: "Armored",       race: "dragon" },
+      { id: "dragon_kiryu",         name: "Ki-Ryu",        race: "dragon" },
+      { id: "dragon_fairudo",       name: "Fairudo",       race: "dragon" },
+      { id: "dragon_loisy",         name: "Loisy",         race: "dragon" },
+      { id: "dragon_wypin",         name: "Wypin",         race: "dragon" },
+      { id: "dragon_rockyscrash",   name: "RockyScrash",   race: "dragon" },
+      { id: "dragon_fireduke",      name: "FireDuke",      race: "dragon" },
+      { id: "dragon_djbraki",       name: "Dj-Braki",      race: "dragon" },
+      { id: "dragon_fairudojaun",   name: "Fairudo-Jaun",  race: "dragon" },
+      { id: "dragon_drilldra",      name: "Drilldra",      race: "dragon" },
+      { id: "dragon_neosekishu",    name: "Neo-Seki-Shu",  race: "dragon" },
+      { id: "dragon_blushmitra",    name: "Blush-Mitra",   race: "dragon" },
+      { id: "dragon_infernoduke",   name: "InfernoDuke",   race: "dragon" },
+      { id: "dragon_purpleqoon",    name: "PurpleQoon",    race: "dragon" },
+      { id: "dragon_punchdra",      name: "Punchdra",      race: "dragon" },
+      { id: "dragon_rfairudo",      name: "RFairudo",      race: "dragon" },
+      { id: "dragon_frozenrhino",   name: "FrozenRhino",   race: "dragon" },
+      { id: "dragon_darkqoon",      name: "Dark-Qoon",     race: "dragon" },
+      { id: "dragon_longhai",       name: "LongHai",       race: "dragon" },
+      { id: "dragon_redlonghai",    name: "RedLongHai",    race: "dragon" },
+      { id: "dragon_protodino",     name: "ProtoDino",     race: "dragon" },
+      { id: "dragon_bluegarugon",   name: "BlueGarugon",   race: "dragon" },
+      { id: "dragon_youngdragon",   name: "Young-Dragon",  race: "dragon" },
+      { id: "dragon_mechadino",     name: "MechaDino",     race: "dragon" },
+      { id: "dragon_goldenduke",    name: "GoldenDuke",    race: "dragon" },
+      { id: "dragon_garugon",       name: "Garugon",       race: "dragon" },
+      { id: "dragon_hellfafa",      name: "HellFafa",      race: "dragon" },
+      { id: "dragon_ancientdrag",   name: "Ancient-Drag",  race: "dragon" },
+      { id: "dragon_fallengarug",   name: "Fallen-Garug",  race: "dragon" },
+      { id: "dragon_ragescrashh",   name: "RageScrashh",   race: "dragon" },
+      { id: "dragon_neofgarugon",   name: "NeoFGarugon",   race: "dragon" },
+      { id: "dragon_voidduke",      name: "VoidDuke",      race: "dragon" },
+      { id: "dragon_neofrozen",     name: "Neo-Frozen",    race: "dragon" },
+      { id: "dragon_poisonryu",     name: "Poison-Ryu",    race: "dragon" },
+      { id: "dragon_silverduke",    name: "SilverDuke",    race: "dragon" },
+      { id: "dragon_ragerhino",     name: "RageRhino",     race: "dragon" },
+      { id: "dragon_poisonqoon",    name: "Poison-Qoon",   race: "dragon" },
+      { id: "dragon_neodevilgon",   name: "Neo Devilgon",  race: "dragon" },
+      { id: "dragon_yellowgarugon", name: "Yellow Garugon",race: "dragon" },
+      { id: "dragon_ragegarugon",   name: "Rage Garugon",  race: "dragon" },
+
+      /* ------------ DRAGON base------------ */
+      { id: "dragon_blazerrhino",   name: "BlazerRhino",   race: "dragon" },
+      { id: "dragon_braki",         name: "Braki",         race: "dragon" },
+      { id: "dragon_devilgon",      name: "Devilgon",      race: "dragon" },
+      { id: "dragon_scrash",        name: "Scrash",        race: "dragon" },
+      { id: "dragon_sekishuryu",    name: "Seki-Shu-Ryu",  race: "dragon" },
+
+      /* ------------ ANIMAL(USADOS EM DRAGON) ------------ */
+      { id: "animal_bluekime",      name: "BlueKime",      race: "animal" },
+      { id: "animal_coldwind",      name: "ColdWind",      race: "animal" },
+      { id: "animal_darkpongo",     name: "DarkPongo",     race: "animal" },
+      { id: "animal_darktravel",    name: "DarkTravel",    race: "animal" },
+      { id: "animal_evilclaw",      name: "EvilClaw",      race: "animal" },
+      { id: "animal_fakepongo",     name: "FakePongo",     race: "animal" },
+      { id: "animal_fallenncutie",  name: "FallennCutie",  race: "animal" },
+      { id: "animal_greentravel",   name: "Greentravel",   race: "animal" },
+      { id: "animal_purplecow",     name: "PurpleCow",     race: "animal" },
+      { id: "animal_ragecat",       name: "Rage-Cat",      race: "animal" },
+      { id: "animal_ragewags",      name: "RageWags",      race: "animal" },
+      { id: "animal_rhine",         name: "Rhine",         race: "animal" },
+      { id: "animal_supercat",      name: "SuperCat",      race: "animal" },
+      { id: "animal_thundertige",   name: "Thunder-tige",  race: "animal" },
+      { id: "animal_wagstuff",      name: "Wagstuff",      race: "animal" },
+
+      /* ------------ BIRD(USADOS EM DRAGON) ------------ */
+      { id: "bird_chargedwing",     name: "Charged-Wing",  race: "bird" },
+      { id: "bird_fallenangel",     name: "FallenAngel",   race: "bird" },
+      { id: "bird_jack",            name: "Jack",          race: "bird" },
+      { id: "bird_rockyrush",       name: "RockyRush",     race: "bird" },
+      { id: "bird_skyfirebird",     name: "SkyFireBird",   race: "bird" },
+      { id: "bird_wingthunder",     name: "WingThunder",   race: "bird" },
+
+      /* ------------ DEVIL(USADOS EM DRAGON) ------------ */
+      { id: "devil_brdall",         name: "Br-Dall",       race: "devil" },
+      { id: "devil_bluesaruf",      name: "Blue-Saruf",    race: "devil" },
+      { id: "devil_colddemon",      name: "ColdDemon",     race: "devil" },
+      { id: "devil_devilstone",     name: "DevilStone",    race: "devil" },
+      { id: "devil_frankeno1",      name: "FrankeNo1",     race: "devil" },
+      { id: "devil_frankeno2",      name: "FrankenNo2",    race: "devil" },
+      { id: "devil_frankeno3",      name: "FrankenNo3",    race: "devil" },
+      { id: "devil_gwisin",         name: "Gwisin",        race: "devil" },
+      { id: "devil_neohellgate",    name: "NeoHellGate",   race: "devil" },
+      { id: "devil_neoskyaven",     name: "NeoSkyAven",    race: "devil" },
+      { id: "devil_neoordevil",     name: "NeoOrdevil",    race: "devil" },
+      { id: "devil_onestep",        name: "Onestep",       race: "devil" },
+
+      /* ------------ INSECT(USADOS EM DRAGON) ------------ */
+      { id: "insect_fairyfly",      name: "FairyFly",      race: "insect" },
+      { id: "insect_hellziller",    name: "HellZiller",    race: "insect" },
+      { id: "insect_killerzill",    name: "KillerZill",    race: "insect" },
+      { id: "insect_megahornz",     name: "MegaHornz",     race: "insect" },
+      { id: "insect_newdelcoi",     name: "New-delcoi",    race: "insect" },
+
+      /* ------------ METAL(USADOS EM DRAGON) ------------ */
+      { id: "metal_bombergun",      name: "Bombergun",     race: "metal" },
+      { id: "metal_eternity",       name: "Eternity",      race: "metal" },
+      { id: "metal_groundrhino",    name: "GroundRhino",   race: "metal" },
+      { id: "metal_gunsmash",       name: "GunSmash",      race: "metal" },
+      { id: "metal_theunknow",      name: "TheUnknow",     race: "metal" },
+
+      /* ------------ MYSTERY(USADOS EM DRAGON) ------------ */
+      { id: "mystery_binocchio",    name: "Binocchio",     race: "mystery" },
+      { id: "mystery_bloodshadow",  name: "Blood-Shadow",  race: "mystery" },
+      { id: "mystery_boxingtower",  name: "BoxingTower",   race: "mystery" },
+      { id: "mystery_debrisball",   name: "DebrisBall",    race: "mystery" },
+      { id: "mystery_giant",        name: "Giant",         race: "mystery" },
+      { id: "mystery_helleater",    name: "HellEater",     race: "mystery" },
+      { id: "mystery_mintmal",      name: "MintMal",       race: "mystery" },
+      { id: "mystery_neogokuma",    name: "NeoGokuma",     race: "mystery" },
+      { id: "mystery_xtbone",       name: "XT-Bone",       race: "mystery" },
+
+      /* PLANT(USADOS EM DRAGON) */
+      { id: "plant_darkorchid",     name: "DarkOrchid",    race: "plant" },
+      { id: "plant_debrisnauren",   name: "DebrisNauren",  race: "plant" },
+      { id: "plant_dustyelder",     name: "DustyElder",    race: "plant" },
+      { id: "plant_fallenleaf",     name: "FallenLeaf",    race: "plant" },
+      { id: "plant_garlingz",       name: "Garlingz",      race: "plant" },
+      { id: "plant_petitbush",      name: "PetitBush",     race: "plant" },
+      { id: "plant_petittenkaki",   name: "PetitTenkaki",  race: "plant" },
+      { id: "plant_toxicwoman",     name: "ToxicWoman",    race: "plant" },
+      { id: "plant_wildballza",     name: "WildBallza",    race: "plant" },
+
+      /* ------------ ANIMAL (todos) ------------ */
+      { id: "animal_mintclaw",     name: "MintClaw",      race: "animal" },
+      { id: "animal_evilclaw2",    name: "EvilClaw",      race: "animal" }, 
+      { id: "animal_tonho",        name: "Tonho",         race: "animal" },
+      { id: "animal_greentravel2", name: "Greentravel",   race: "animal" },
+      { id: "animal_whitewags",    name: "WhiteWags",     race: "animal" },
+      { id: "animal_mintlion",     name: "Mint-Lion",     race: "animal" },
+      { id: "animal_malmon",       name: "Malmon",        race: "animal" },
+      { id: "animal_babymonez",    name: "BabyMonez",     race: "animal" },
+      { id: "animal_nepheleman",   name: "NepheleMan",    race: "animal" },
+      { id: "animal_javas",        name: "Javas",         race: "animal" },
+      { id: "animal_littlecolumb", name: "LittleColumb",  race: "animal" },
+      { id: "animal_blackmonez",   name: "BlackMonez",    race: "animal" },
+      { id: "animal_jumbo",        name: "Jumbo",         race: "animal" },
+      { id: "animal_snowfoxy",     name: "SnowFoxy",      race: "animal" },
+      { id: "animal_rhine2",       name: "Rhine",         race: "animal" },
+      { id: "animal_madjavas",     name: "MadJavas",      race: "animal" },
+      { id: "animal_magician",     name: "Magician",      race: "animal" },
+      { id: "animal_bluepiggy",    name: "Blue-Piggy",    race: "animal" },
+      { id: "animal_pinkcrab",     name: "Pink-Crab",     race: "animal" },
+      { id: "animal_kingcrab",     name: "King-Crab",     race: "animal" },
+      { id: "animal_coldmonez",    name: "ColdMonez",     race: "animal" },
+      { id: "animal_malmonfury",   name: "MalmonFury",    race: "animal" },
+      { id: "animal_darktravel2",  name: "DarkTravel",    race: "animal" },
+      { id: "animal_lionking",     name: "LionKing",      race: "animal" },
+      { id: "animal_milkcow",      name: "MilkCow",       race: "animal" },
+      { id: "animal_columbus",     name: "Columbus",      race: "animal" },
+      { id: "animal_kingrhine",    name: "KingRhine",     race: "animal" },
+      { id: "animal_fakepongo2",   name: "FakePongo",     race: "animal" },
+      { id: "animal_supercat2",    name: "SuperCat",      race: "animal" },
+      { id: "animal_oldmagician",  name: "OldMagician",   race: "animal" },
+      { id: "animal_windgirl",     name: "Wind-Girl",     race: "animal" },
+      { id: "animal_neolionking",  name: "NeoLionKing",   race: "animal" },
+      { id: "animal_thundertige2", name: "ThunderTige",   race: "animal" },
+      { id: "animal_lightingman",  name: "LightingMan",   race: "animal" },
+      { id: "animal_pongo",        name: "Pongo",         race: "animal" },
+      { id: "animal_cutiecat",     name: "Cutie-Cat",     race: "animal" },
+      { id: "animal_ragewags2",    name: "RageWags",      race: "animal" },
+      { id: "animal_madcow",       name: "MadCow",        race: "animal" },
+      { id: "animal_chargedtige",  name: "Charged-Tige",  race: "animal" },
+      { id: "animal_neofakepongo", name: "NeoFakePongo",  race: "animal" },
+      { id: "animal_ragecat2",     name: "Rage-Cat",      race: "animal" },
+      { id: "animal_fallencutie",  name: "FallenCutie",   race: "animal" },
+      { id: "animal_neopongo",     name: "NeoPongo",      race: "animal" },
+      { id: "animal_darkpongo2",   name: "DarkPongo",     race: "animal" },
+      { id: "animal_coldwind2",    name: "ColdWind",      race: "animal" },
+      { id: "animal_redstrike",    name: "RedStrike",     race: "animal" },
+      { id: "animal_neofallencat", name: "NeoFallenCat",  race: "animal" },
+      { id: "animal_neodarkpongo", name: "NeoDarkPongo",  race: "animal" },
+      { id: "animal_purplecow2",   name: "PurpleCow",     race: "animal" },
+      { id: "animal_zapzapcutie",  name: "ZapZap Cutie",  race: "animal" },
+      { id: "animal_kidmaro",      name: "KidMaro",       race: "animal" },
+      { id: "animal_kingkambu",    name: "KingKambu",     race: "animal" },
+      { id: "animal_mashimaro",    name: "Mashimaro",     race: "animal" },
+      { id: "animal_goldmonez",    name: "GoldMonez",     race: "animal" },
+      { id: "animal_kingberserk",  name: "KingBerserk",   race: "animal" },
+      { id: "animal_neogoldmonez", name: "Neo GoldMonez", race: "animal" },
+      { id: "animal_poisoncutie",  name: "Poison Cutie",  race: "animal" },
+      { id: "animal_neomashimaro", name: "NeoMashimaro",  race: "animal" },
+      { id: "animal_newking",      name: "New King",      race: "animal" },
+      { id: "animal_newdashabell", name: "New Dashabell", race: "animal" },
+
+      /* ------------ PLANT usados nas fórmulas ------------ */
+      { id: "plant_mantyplant",  name: "MantyPlant",  race: "plant" },
+      { id: "plant_pamon",       name: "Pamon",       race: "plant" },
+      { id: "plant_shinchikaki", name: "Shin-Chikaki",race: "plant" },
+      { id: "plant_wildballza2", name: "WildBallza",  race: "plant" },
+      { id: "plant_madorchid",   name: "MadOrchid",   race: "plant" },
+
+      /* ------------ DRAGON extras ------------ */
+      { id: "dragon_blazerrhino2",name: "BlazerRhino", race: "dragon" },
+      { id: "dragon_sekishuryu2", name: "Seki-Shu-Ryu",race: "dragon" },
+      { id: "dragon_hellfafa2",   name: "HellFafa",    race: "dragon" },
+      { id: "dragon_garugon2",    name: "Garugon",     race: "dragon" },
+      { id: "dragon_poisonryu2",  name: "Poison-Ryu",  race: "dragon" },
+
+      /* ------------ METAL (parcial usados em Animal) ------------ */
+      { id: "metal_crimsonmetal", name: "CrimsonMetal",   race: "metal" },
+      { id: "metal_theunknown",   name: "TheUnknown",     race: "metal" },
+      { id: "metal_tweestonga",   name: "TweesTonga",     race: "metal" },
+      { id: "metal_oldmetal2",    name: "Old-Metal",      race: "metal" },
+      { id: "metal_mixdestroyer2",name: "MixDestroyer",   race: "metal" },
+      { id: "metal_chargerhino2", name: "ChargeRhino",    race: "metal" },
+      { id: "metal_coldgunsmas",  name: "Cold-GunSmas",   race: "metal" },
+      { id: "metal_bluishmetal2", name: "BluishMetal",    race: "metal" },
+      { id: "metal_lazychef2",    name: "LazyChef",       race: "metal" },
+      { id: "metal_fallensignal2",name: "FallenSignal",   race: "metal" },
+
+      /* ------------ DEVIL usados em Animal ------------ */
+      { id: "devil_kugutu",       name: "Kugutu",       race: "devil" },
+      { id: "devil_maleki",       name: "Maleki",       race: "devil" },
+      { id: "devil_battleamazon", name: "BattleAmazon", race: "devil" },
+      { id: "devil_flamedemon",   name: "FlameDemon",   race: "devil" },
+      { id: "devil_madstone",     name: "MadStone",     race: "devil" },
+      { id: "devil_dallguard",    name: "DallGuard",    race: "devil" },
+
+      /* ------------ INSECT usados em Animal ------------ */
+      { id: "insect_siper",       name: "Siper",        race: "insect" },
+      { id: "insect_devildusty",  name: "DevilDusty",   race: "insect" },
+      { id: "insect_deadlybamude",name: "DeadlyBamude", race: "insect" },
+      { id: "insect_alertspider", name: "AlertSpider",  race: "insect" },
+      { id: "insect_queensting",  name: "QueenSting",   race: "insect" },
+      { id: "insect_vulcanfree",  name: "VulcanFree",   race: "insect" },
+      { id: "insect_coldking",    name: "ColdKing",     race: "insect" },
+      { id: "insect_newbamudar",  name: "NewBamudar",   race: "insect" },
+
+      /* ------------ MYSTERY usados em Animal ------------ */
+      { id: "mystery_mactbone",   name: "Mact-Bone",    race: "mystery" },
+      { id: "mystery_binocchio2", name: "Binocchio",    race: "mystery" },
+      { id: "mystery_hetti",      name: "Hetti",        race: "mystery" },
+      { id: "mystery_bighead",    name: "BigHead",      race: "mystery" },
+      { id: "mystery_topcymbals", name: "TopCymbals",   race: "mystery" },
+      { id: "mystery_souleater",  name: "Soul-Eater",   race: "mystery" },
+      { id: "mystery_mysclown",   name: "MysClown",     race: "mystery" },
+      { id: "mystery_armiris",    name: "ArmIris",      race: "mystery" },
+
+      /* ------------ BIRD usados em Animal ------------ */
+      { id: "bird_coruruja",      name: "CoRuruja",     race: "bird" },
+      { id: "bird_neomad",        name: "NeoMad",       race: "bird" },
+      { id: "bird_firebird",      name: "FireBird",     race: "bird" },
+      { id: "bird_harpy",         name: "Harpy",        race: "bird" },
+      { id: "bird_wingthunder2",  name: "WingThunder",  race: "bird" },
+      { id: "bird_darkpitt",      name: "Dark-Pitt",    race: "bird" },
+      { id: "bird_lostsoul",      name: "LostSoul",     race: "bird" },
+      { id: "bird_windstormer",   name: "WindStormer",  race: "bird" },
+
+      /*************** INSECTS COMPLETOS ***************/
+      { id: "insect_newdelcoi2",   name: "New-Delcoi",   race: "insect" },
+      { id: "insect_beetleger",   name: "Beetleger",    race: "insect" },
+      { id: "insect_hornz",       name: "Hornz",        race: "insect" },
+      { id: "insect_ziller",      name: "Ziller",       race: "insect" },
+      { id: "insect_madbelly",    name: "MadBelly",     race: "insect" },
+      { id: "insect_clonebeetle", name: "CloneBeetle",  race: "insect" },
+      { id: "insect_poisoner",    name: "Poisoner",     race: "insect" },
+      { id: "insect_siperous",    name: "Siperous",     race: "insect" },
+      { id: "insect_killerzill2", name: "KillerZill",   race: "insect" },
+      { id: "insect_gauntletbomb",name: "GauntletBomb", race: "insect" },
+      { id: "insect_beetleclass", name: "BeetleClass",  race: "insect" },
+      { id: "insect_ivyzill",     name: "IvyZill",      race: "insect" },
+      { id: "insect_scorpasis",   name: "Scorpasis",    race: "insect" },
+      { id: "insect_champlava",   name: "ChampLava",    race: "insect" },
+      { id: "insect_tityusqueen", name: "TityusQueen",  race: "insect" },
+      { id: "insect_tityusking",  name: "TityusKing",   race: "insect" },
+      { id: "insect_megahornz2",  name: "MegaHornz",    race: "insect" },
+      { id: "insect_fairyfly2",   name: "FairyFly",     race: "insect" },
+      { id: "insect_beetleknight",name: "BeetleKnight", race: "insect" },
+      { id: "insect_hellziller2", name: "HellZiller",   race: "insect" },
+      { id: "insect_bluebamudar", name: "BlueBamudar",  race: "insect" },
+      { id: "insect_winkfly",     name: "WinkFly",      race: "insect" },
+      { id: "insect_bleachknight",name: "BleachKnight", race: "insect" },
+      { id: "insect_nipperking",  name: "NipperKing",   race: "insect" },
+      { id: "insect_tennosting",  name: "TennoSting",   race: "insect" },
+      { id: "insect_fallendusty", name: "FallenDusty",  race: "insect" },
+      { id: "insect_duskhornz",   name: "DuskHornz",    race: "insect" },
+      { id: "insect_specbeetle",  name: "SpecBeetle",   race: "insect" },
+      { id: "insect_cocoonninja", name: "Cocoon-Ninja", race: "insect" },
+      { id: "insect_rockylava",   name: "RockyLava",    race: "insect" },
+      { id: "insect_grownninja",  name: "Grown Ninja",  race: "insect" },
+      { id: "insect_icesting",    name: "IceSting",     race: "insect" },
+
+      /* INSECT base usados em formulas */
+      { id: "insect_punchlava",   name: "PunchLava",    race: "insect" },
+      { id: "insect_killepete",   name: "KillePete",    race: "insect" },
+      { id: "insect_bloodstinger",name: "BloodStinger", race: "insect" },
+      { id: "insect_bamudar",     name: "Bamudar",      race: "insect" },
+      { id: "insect_handbomb",    name: "HandBomb",     race: "insect" },
+
+      /*************** ANIMAL extras do Insect ***************/
+      { id: "animal_wagstuff2",   name: "Wagstuff",     race: "animal" },
+      { id: "animal_babymonez2",  name: "BabyMonez",    race: "animal" },
+
+      /*************** DRAGON extras do Insect ***************/
+      { id: "dragon_fairudo2",    name: "Fairudo",      race: "dragon" },
+      { id: "dragon_firedragon",  name: "FireDuke",     race: "dragon" },
+      { id: "dragon_blushmitra2", name: "Blush-Mitra",  race: "dragon" },
+      { id: "dragon_silverduke2", name: "SilverDuke",   race: "dragon" },
+
+      /*************** PLANT extras do Insect ***************/
+      { id: "plant_newchikaki",   name: "New-Chikaki",  race: "plant" },
+      { id: "plant_ragemantys",   name: "RageMantys",   race: "plant" },
+      { id: "plant_petitkenkaki", name: "PetitTenkaki", race: "plant" },
+      { id: "plant_madballza",    name: "MadBallza",    race: "plant" },
+
+      /*************** METAL extras do Insect ***************/
+      { id: "metal_ayaya",        name: "Ayaya",        race: "metal" },
+      { id: "metal_neosoul",      name: "NeoSoul",      race: "metal" },
+      { id: "metal_bombergun2",   name: "BomberGun",    race: "metal" },
+      { id: "metal_gunsmash2",    name: "GunSmash",     race: "metal" },
+      { id: "metal_silverkun",    name: "SilverKun",    race: "metal" },
+      { id: "metal_infamous",     name: "Infamous",     race: "metal" },
+      { id: "metal_groundrhino2", name: "GroundRhino",  race: "metal" },
+      { id: "metal_carnage2",     name: "Carnage",      race: "metal" },
+
+      /*************** DEVIL extras do Insect ***************/
+      { id: "devil_honmaleki",    name: "Honmaleki",    race: "devil" },
+      { id: "devil_neoordevil2",  name: "NeoOrdevil",   race: "devil" },
+      { id: "devil_bdevilwing",   name: "BDevil-Wing",  race: "devil" },
+      { id: "devil_bluesaruf2",   name: "Blue-Saruf",   race: "devil" },
+      { id: "devil_femmedemon",   name: "FemmeDemon",   race: "devil" },
+      { id: "devil_coldkugutu",   name: "Cold-Kugutu",  race: "devil" },
+      { id: "devil_neoskyaven2",  name: "NeoSkyAven",   race: "devil" },
+
+      /*************** MYSTERY extras do Insect ***************/
+      { id: "mystery_stoner",     name: "Stoner",       race: "mystery" },
+      { id: "mystery_mrrupert",   name: "Mr.Rupert",    race: "mystery" },
+      { id: "mystery_xtbone2",    name: "XT-Bone",      race: "mystery" },
+      { id: "mystery_debrisball2",name: "DebrisBall",   race: "mystery" },
+      { id: "mystery_hellEater",  name: "HellEater",    race: "mystery" },
+      { id: "mystery_newsnogyun", name: "New-Snogyun",  race: "mystery" },
+      { id: "mystery_sadic",      name: "Sadic",        race: "mystery" },
+      { id: "mystery_donkeymeul", name: "DonkeyMeul",   race: "mystery" },
+
+      /*************** BIRD extras do Insect ***************/
+      { id: "bird_wingstomer",    name: "WingStomer",   race: "bird" },
+      { id: "bird_orangeballon",  name: "Orange-Ballon",race: "bird" },
+      { id: "bird_jack2",         name: "Jack",         race: "bird" },
+      { id: "bird_blueharpy",     name: "Blue-Harpy",   race: "bird" },
+      { id: "bird_skyhawk",       name: "SkyHawk",      race: "bird" },
+      { id: "bird_eaglewings",    name: "Eagle-wings",  race: "bird" },
+
+      /*************** METAL BASE ***************/
+      { id: "dragon_kiryu2",       name: "Ki-Ryu",       race: "dragon" },
+      { id: "dragon_fairudojaun2", name: "Fairudo-Jaun", race: "dragon" },
+      { id: "dragon_rfairudo2",    name: "RFairudo",     race: "dragon" },
+      { id: "dragon_bluegarugon2", name: "BlueGarugon",  race: "dragon" },
+
+      { id: "plant_sunflower",   name: "SunFlower",   race: "plant" },
+      { id: "plant_neosilmist",  name: "NeoSilmist",  race: "plant" },
+      { id: "plant_tinkerbell",  name: "TinkerBell",  race: "plant" },
+
+      { id: "bird_skyfirebird2",  name: "SkyFireBird",  race: "bird" },
+      { id: "bird_chargedwing2",  name: "Charged-Wing", race: "bird" },
+      { id: "bird_persona",      name: "Persona",      race: "bird" },
+      { id: "bird_pioking",      name: "PioKing",      race: "bird" },
+      { id: "bird_duskdreamer",  name: "DuskDreamer",  race: "bird" },
+      { id: "bird_ouranos",      name: "Ouranos",      race: "bird" },
+
+      { id: "devil_ordevil",     name: "Ordevil",       race: "devil" },
+      { id: "devil_neodevilst",  name: "Neo-Devil-St",  race: "devil" },
+      { id: "devil_qoomtra",     name: "Qoomtra",       race: "devil" },
+      { id: "devil_stonefist",   name: "StoneFist",     race: "devil" },
+      { id: "devil_neohellgate2",name: "NeoHellGate",   race: "devil" },
+      { id: "devil_gatetohell",  name: "GateToHell",    race: "devil" },
+
+      { id: "mystery_hellcrown",   name: "HellCrown",   race: "mystery" },
+      { id: "mystery_snogyun2",    name: "Snogyun",     race: "mystery" },
+      { id: "mystery_giant2",       name: "Giant",       race: "mystery" },
+      { id: "mystery_shadowmagic", name: "ShadowMagic", race: "mystery" },
+      { id: "mystery_newpersoz",   name: "NewPersoz",   race: "mystery" },
+      { id: "mystery_neogokuma2",   name: "NeoGokuma",   race: "mystery" },
+
+      { id: "metal_blocky",      name: "Blocky",       race: "metal" },
+      { id: "metal_neosoul2",    name: "NeoSoul",      race: "metal" },
+      { id: "metal_bombergun3",  name: "BomberGun",    race: "metal" },
+      { id: "metal_groundrhino3",name: "GroundRhino",  race: "metal" },
+      { id: "metal_silverkun2",  name: "SilverKun",    race: "metal" },
+
+      { id: "metal_neoayaya",       name: "NeoAyaya",       race: "metal" },
+      { id: "metal_lampnsocket",    name: "LampNSocket",    race: "metal" },
+      { id: "metal_theunknown2",    name: "TheUnknown",     race: "metal" },
+      { id: "metal_shield",         name: "Shield",         race: "metal" },
+      { id: "metal_gunsmash3",      name: "GunSmash",       race: "metal" },
+      { id: "metal_minivulcan",     name: "MiniVulcan",     race: "metal" },
+      { id: "metal_spiker",         name: "Spiker",         race: "metal" },
+      { id: "metal_plugnssocket",   name: "PlugNSocket",    race: "metal" },
+      { id: "metal_signalneon",     name: "SignalNeon",     race: "metal" },
+      { id: "metal_bombergunmk2",   name: "BomberGunMk2",   race: "metal" },
+      { id: "metal_tweestonga2",    name: "TweesTonga",     race: "metal" },
+      { id: "metal_bluemetal",      name: "BlueMetal",      race: "metal" },
+      { id: "metal_neovulcan",      name: "NeoVulcan",      race: "metal" },
+      { id: "metal_gunsmashx",      name: "GunSmash-X",     race: "metal" },
+      { id: "metal_speenity",       name: "Speenity",       race: "metal" },
+      { id: "metal_oldmetal3",      name: "Old-Metal",      race: "metal" },
+      { id: "metal_purplesoul",     name: "Purple Soul",    race: "metal" },
+      { id: "metal_amethyst",       name: "Amethyst",       race: "metal" },
+      { id: "metal_darktongaa",     name: "DarkTongaa",     race: "metal" },
+      { id: "metal_hypeshield",     name: "HypeShield",     race: "metal" },
+      { id: "metal_blacknity",      name: "Blacknity",      race: "metal" },
+      { id: "metal_helltoonga",     name: "HellToonga",     race: "metal" },
+      { id: "metal_neogreenmeta",   name: "NeoGreenMeta",   race: "metal" },
+      { id: "metal_mixdestroyer3",  name: "MixDestroyer",   race: "metal" },
+      { id: "metal_mechawarrior",   name: "MechaWarrior",   race: "metal" },
+      { id: "metal_debrisgameri",   name: "DebrisGameri",   race: "metal" },
+      { id: "metal_eternity2",      name: "Eternity",       race: "metal" },
+      { id: "metal_chargerhino3",   name: "ChargeRhino",    race: "metal" },
+      { id: "metal_coldgunsmas2",   name: "Cold-GunSmas",   race: "metal" },
+      { id: "metal_fallensignal3",  name: "FallenSignal",   race: "metal" },
+      { id: "metal_forgotten",      name: "Forgotten",      race: "metal" },
+      { id: "metal_carnage3",       name: "Carnage",        race: "metal" },
+      { id: "metal_supermecha",     name: "SuperMecha",     race: "metal" },
+      { id: "metal_bluishmetal3",   name: "BluishMetal",    race: "metal" },
+      { id: "metal_mixdwhite",      name: "Mix-D-White",    race: "metal" },
+      { id: "metal_lazychef3",      name: "LazyChef",       race: "metal" },
+      { id: "metal_bluetreadsi",    name: "BlueTreads-I",   race: "metal" },
+      { id: "metal_neoeternity",    name: "NeoEternity",    race: "metal" },
+      { id: "metal_lechef",         name: "Le Chef",        race: "metal" },
+      { id: "metal_eletrobunny",    name: "EletroBunny",    race: "metal" },
+      { id: "metal_bluetreadsii",   name: "BlueTreads-II",  race: "metal" },
+      { id: "metal_newsoul",        name: "New Soul",       race: "metal" },
+      { id: "metal_neofallensignal",name: "Neo FallenSignal", race: "metal" },
+      { id: "metal_neomixdwhite",   name: "Neo Mix D White",  race: "metal" }
+    ];
+
+    /****************************************************
+     * RECIPES – ANIMAL + INSECT + METAL + DRAGON
+     ****************************************************/
+
+    const RECIPES = {
+      /* ------------ ANIMAL ------------ */
+      "animal_evilclaw": [
+        { mainId: "animal_mintclaw", subId: "animal_mintclaw" },
+        { mainId: "animal_mintclaw", subId: "plant_mantyplant" }
+      ],
+      "animal_tonho": [
+        { mainId: "plant_pamon", subId: "bird_coruruja" }
+      ],
+      "animal_whitewags": [
+        { mainId: "animal_greentravel2", subId: "dragon_blazerrhino" },
+        { mainId: "animal_greentravel2", subId: "metal_crimsonmetal" },
+        { mainId: "animal_greentravel2", subId: "dragon_sekishuryu" }
+      ],
+      "animal_mintlion": [
+        { mainId: "animal_mintclaw", subId: "plant_shinchikaki" },
+        { mainId: "animal_mintclaw", subId: "mystery_mactbone" }
+      ],
+      "animal_malmon": [
+        { mainId: "animal_nepheleman", subId: "devil_kugutu" }
+      ],
+      "animal_littlecolumb": [
+        { mainId: "animal_babymonez", subId: "animal_nepheleman" }
+      ],
+      "animal_blackmonez": [
+        { mainId: "animal_babymonez", subId: "animal_javas" }
+      ],
+      "animal_jumbo": [
+        { mainId: "animal_tonho", subId: "animal_mintlion" }
+      ],
+      "animal_snowfoxy": [
+        { mainId: "animal_whitewags", subId: "insect_siper" },
+        { mainId: "animal_whitewags", subId: "plant_wildballza2" }
+      ],
+      "animal_rhine": [
+        { mainId: "animal_evilclaw2", subId: "devil_maleki" },
+        { mainId: "animal_evilclaw2", subId: "bird_neomad" }
+      ],
+      "animal_madjavas": [
+        { mainId: "animal_javas", subId: "animal_javas" }
+      ],
+      "animal_magician": [
+        { mainId: "animal_littlecolumb", subId: "insect_devildusty" },
+        { mainId: "animal_littlecolumb", subId: "bird_firebird" }
+      ],
+      "animal_bluepiggy": [
+        { mainId: "animal_snowfoxy", subId: "bird_harpy" },
+        { mainId: "animal_snowfoxy", subId: "metal_theunknown" }
+      ],
+      "animal_kingcrab": [
+        { mainId: "animal_pinkcrab", subId: "animal_jumbo" },
+        { mainId: "animal_pinkcrab", subId: "animal_madjavas" }
+      ],
+      "animal_coldmonez": [
+        { mainId: "animal_blackmonez", subId: "animal_tonho" }
+      ],
+      "animal_malmonfury": [
+        { mainId: "animal_malmon",   subId: "animal_mintlion" },
+        { mainId: "animal_mintlion", subId: "insect_devildusty" }
+      ],
+      "animal_darktravel": [
+        { mainId: "animal_greentravel2", subId: "animal_snowfoxy" },
+        { mainId: "animal_greentravel2", subId: "metal_theunknown" }
+      ],
+      "animal_lionking": [
+        { mainId: "animal_rhine", subId: "insect_deadlybamude" }
+      ],
+      "animal_milkcow": [
+        { mainId: "animal_malmonfury", subId: "mystery_binocchio2" },
+        { mainId: "animal_malmonfury", subId: "mystery_hetti" }
+      ],
+      "animal_columbus": [
+        { mainId: "animal_littlecolumb", subId: "devil_battleamazon" }
+      ],
+      "animal_kingrhine": [
+        { mainId: "animal_rhine", subId: "animal_lionking" }
+      ],
+      "animal_fakepongo": [
+        { mainId: "animal_coldmonez", subId: "animal_kingcrab" }
+      ],
+      "animal_supercat": [
+        { mainId: "animal_milkcow",   subId: "metal_tweestonga" },
+        { mainId: "animal_bluepiggy", subId: "bird_wingthunder2" }
+      ],
+      "animal_oldmagician": [
+        { mainId: "animal_magician", subId: "animal_columbus" }
+      ],
+      "animal_windgirl": [
+        { mainId: "animal_columbus", subId: "insect_alertspider" },
+        { mainId: "animal_columbus", subId: "insect_queensting" }
+      ],
+      "animal_neolionking": [
+        { mainId: "animal_columbus", subId: "mystery_bighead" }
+      ],
+      "animal_thundertige": [
+        { mainId: "animal_fakepongo2", subId: "animal_kingrhine" },
+        { mainId: "animal_supercat2",  subId: "mystery_topcymbals" }
+      ],
+      "animal_lightingman": [
+        { mainId: "animal_oldmagician", subId: "animal_neolionking" }
+      ],
+      "animal_pongo": [
+        { mainId: "animal_fakepongo2", subId: "devil_madstone" }
+      ],
+      "animal_cutiecat": [
+        { mainId: "animal_supercat2", subId: "metal_oldmetal2" }
+      ],
+      "animal_ragewags": [
+        { mainId: "animal_windgirl", subId: "bird_darkpitt" }
+      ],
+      "animal_madcow": [
+        { mainId: "animal_cutiecat", subId: "insect_vulcanfree" }
+      ],
+      "animal_chargedtige": [
+        { mainId: "animal_thundertige2", subId: "mystery_armiris" }
+      ],
+      "animal_neofakepongo": [
+        { mainId: "animal_pongo", subId: "insect_vulcanfree" }
+      ],
+      "animal_ragecat": [
+        { mainId: "animal_ragewags2", subId: "metal_mixdestroyer2" }
+      ],
+      "animal_fallencutie": [
+        { mainId: "animal_madcow", subId: "dragon_hellfafa" },
+        { mainId: "animal_madcow", subId: "plant_madorchid" }
+      ],
+      "animal_neopongo": [
+        { mainId: "animal_chargedtige",  subId: "metal_chargerhino2" },
+        { mainId: "animal_neofakepongo", subId: "dragon_garugon" },
+        { mainId: "animal_fallencutie",  subId: "mystery_souleater" },
+        { mainId: "animal_ragecat2",     subId: "metal_coldgunsmas" }
+      ],
+      "animal_darkpongo": [
+        { mainId: "animal_neopongo", subId: "animal_madcow" }
+      ],
+      "animal_redstrike": [
+        { mainId: "animal_coldwind2", subId: "devil_flamedemon" }
+      ],
+      "animal_neofallencat": [
+        { mainId: "animal_fallencutie", subId: "mystery_mysclown" }
+      ],
+      "animal_neodarkpongo": [
+        { mainId: "animal_darkpongo2", subId: "devil_madstone" }
+      ],
+      "animal_purplecow": [
+        { mainId: "animal_redstrike", subId: "metal_fallensignal2" },
+        { mainId: "animal_coldwind2",  subId: "bird_lostsoul" }
+      ],
+      "animal_zapzapcutie": [
+        { mainId: "animal_fallencutie", subId: "bird_windstormer" }
+      ],
+      "animal_kingkambu": [
+        { mainId: "animal_kidmaro", subId: "animal_redstrike" }
+      ],
+      "animal_mashimaro": [
+        { mainId: "animal_kidmaro", subId: "insect_coldking" }
+      ],
+      "animal_goldmonez": [
+        { mainId: "mystery_mysclown", subId: "animal_kidmaro" }
+      ],
+      "animal_kingberserk": [
+        { mainId: "animal_kingkambu", subId: "metal_bluishmetal2" },
+        { mainId: "animal_kingkambu", subId: "animal_mashimaro" }
+      ],
+      "animal_neogoldmonez": [
+        { mainId: "animal_goldmonez", subId: "metal_lazychef2" }
+      ],
+      "animal_poisoncutie": [
+        { mainId: "animal_purplecow2", subId: "devil_dallguard" }
+      ],
+      "animal_neomashimaro": [
+        { mainId: "animal_mashimaro", subId: "metal_bluishmetal2" }
+      ],
+      "animal_newking": [
+        { mainId: "animal_poisoncutie", subId: "dragon_poisonryu" }
+      ],
+      "animal_newdashabell": [
+        { mainId: "animal_newking", subId: "insect_newbamudar" }
+      ],
+
+      /* ------------ INSECT ------------ */
+      "insect_newdelcoi": [
+        { mainId: "insect_punchlava", subId: "animal_babymonez" },
+        { mainId: "insect_punchlava", subId: "animal_wagstuff2" }
+      ],
+      "insect_siper": [
+        { mainId: "insect_killepete", subId: "bird_wingstomer" },
+        { mainId: "insect_killepete", subId: "bird_wingstomer" }
+      ],
+      "insect_devildusty": [
+        { mainId: "insect_killepete",   subId: "plant_shinchikaki" },
+        { mainId: "insect_killepete",   subId: "metal_ayaya" },
+        { mainId: "insect_killepete",   subId: "mystery_stoner" },
+        { mainId: "insect_bloodstinger",subId: "metal_ayaya" },
+        { mainId: "insect_bloodstinger",subId: "metal_neosoul" }
+      ],
+      "insect_beetleger": [
+        { mainId: "insect_punchlava", subId: "bird_wingstomer" }
+      ],
+      "insect_hornz": [
+        { mainId: "insect_devildusty", subId: "insect_bamudar" },
+        { mainId: "insect_devildusty", subId: "mystery_mactbone" }
+      ],
+      "insect_ziller": [
+        { mainId: "insect_bamudar", subId: "metal_bombergun2" }
+      ],
+      "insect_madbelly": [
+        { mainId: "insect_devildusty", subId: "bird_firebird" }
+      ],
+      "insect_deadlybamude": [
+        { mainId: "insect_ziller", subId: "devil_neoordevil2" }
+      ],
+      "insect_clonebeetle": [
+        { mainId: "insect_newdelcoi2", subId: "devil_honmaleki" },
+        { mainId: "insect_newdelcoi2", subId: "devil_neoordevil2" }
+      ],
+      "insect_poisoner": [
+        { mainId: "insect_ziller", subId: "metal_gunsmash2" },
+        { mainId: "insect_ziller", subId: "bird_harpy" }
+      ],
+      "insect_siperous": [
+        { mainId: "insect_deadlybamude", subId: "dragon_fairudo2" },
+        { mainId: "insect_madbelly",     subId: "plant_newchikaki" }
+      ],
+      "insect_killerzill": [
+        { mainId: "insect_ziller", subId: "mystery_mrrupert" }
+      ],
+      "insect_gauntletbomb": [
+        { mainId: "insect_handbomb", subId: "devil_bdevilwing" },
+        { mainId: "insect_handbomb", subId: "insect_clonebeetle" }
+      ],
+      "insect_queensting": [
+        { mainId: "insect_killerzill2", subId: "dragon_firedragon" }
+      ],
+      "insect_beetleclass": [
+        { mainId: "insect_beetleger", subId: "bird_orangeballon" }
+      ],
+      "insect_ivyzill": [
+        { mainId: "insect_killerzill2", subId: "insect_killerzill2" },
+        { mainId: "insect_poisoner",   subId: "bird_jack2" }
+      ],
+      "insect_alertspider": [
+        { mainId: "insect_poisoner", subId: "insect_siperous" }
+      ],
+      "insect_scorpasis": [
+        { mainId: "insect_killerzill2",    subId: "animal_darktravel2" },
+        { mainId: "insect_gauntletbomb",   subId: "animal_darktravel2" }
+      ],
+      "insect_champlava": [
+        { mainId: "metal_silverkun2", subId: "dragon_blushmitra2" }
+      ],
+      "insect_tityusqueen": [
+        { mainId: "insect_ivyzill", subId: "insect_beetleclass" },
+        { mainId: "insect_siperous",subId: "bird_blueharpy" }
+      ],
+      "insect_tityusking": [
+        { mainId: "insect_ivyzill", subId: "animal_columbus" },
+        { mainId: "insect_ivyzill", subId: "animal_fakepongo2" }
+      ],
+      "insect_megahornz": [
+        { mainId: "insect_queensting", subId: "metal_infamous" }
+      ],
+      "insect_fairyfly": [
+        { mainId: "insect_tityusqueen", subId: "plant_petitkenkaki" },
+        { mainId: "insect_tityusqueen", subId: "mystery_xtbone2" }
+      ],
+      "insect_beetleknight": [
+        { mainId: "insect_beetleclass", subId: "insect_megahornz2" },
+        { mainId: "insect_champlava",   subId: "devil_bluesaruf2" }
+      ],
+      "insect_vulcanfree": [
+        { mainId: "insect_fairyfly2",   subId: "bird_skyhawk" },
+        { mainId: "insect_tityusking",  subId: "insect_fairyfly2" }
+      ],
+      "insect_hellziller": [
+        { mainId: "insect_fairyfly2",   subId: "bird_eaglewings" },
+        { mainId: "insect_tityusking",  subId: "metal_groundrhino2" }
+      ],
+      "insect_bluebamudar": [
+        { mainId: "insect_beetleknight", subId: "plant_madballza" }
+      ],
+      "insect_winkfly": [
+        { mainId: "insect_fairyfly2", subId: "devil_femmedemon" }
+      ],
+      "insect_bleachknight": [
+        { mainId: "insect_beetleknight", subId: "mystery_debrisball2" }
+      ],
+      "insect_nipperking": [
+        { mainId: "insect_beetleknight", subId: "mystery_armiris" }
+      ],
+      "insect_tennosting": [
+        { mainId: "insect_bleachknight", subId: "plant_ragemantys" },
+        { mainId: "insect_bluebamudar",  subId: "plant_ragemantys" },
+        { mainId: "insect_hellziller2",  subId: "devil_coldkugutu" },
+        { mainId: "insect_hellziller2",  subId: "mystery_donkeymeul" }
+      ],
+      "insect_fallendusty": [
+        { mainId: "insect_nipperking", subId: "dragon_garugon" }
+      ],
+      "insect_duskhornz": [
+        { mainId: "insect_nipperking", subId: "mystery_hellEater" },
+        { mainId: "insect_tennosting", subId: "mystery_newsnogyun" }
+      ],
+      "insect_coldking": [
+        { mainId: "insect_fallendusty", subId: "mystery_hellEater" }
+      ],
+      "insect_newbamudar": [
+        { mainId: "insect_duskhornz", subId: "metal_carnage2" }
+      ],
+      "insect_specbeetle": [
+        { mainId: "insect_duskhornz",   subId: "devil_neoskyaven2" },
+        { mainId: "insect_fallendusty", subId: "mystery_mysclown" }
+      ],
+      "insect_cocoonninja": [
+        { mainId: "insect_newbamudar",  subId: "metal_bluishmetal2" },
+        { mainId: "insect_specbeetle",  subId: "mystery_sadic" }
+      ],
+      "insect_rockylava": [
+        { mainId: "insect_cocoonninja", subId: "animal_neofallencat" }
+      ],
+      "insect_grownninja": [
+        { mainId: "insect_cocoonninja", subId: "dragon_silverduke2" }
+      ],
+      "insect_icesting": [
+        { mainId: "insect_rockylava", subId: "dragon_poisonryu" }
+      ],
+
+      /* ------------ METAL (Editor) ------------ */
+      "metal_neoayaya": [
+        { mainId: "metal_ayaya", subId: "plant_shinchikaki" },
+        { mainId: "metal_ayaya", subId: "devil_maleki" }
+      ],
+      "metal_lampnsocket": [
+        { mainId: "metal_neosoul2", subId: "mystery_stoner" }
+      ],
+      "metal_theunknown": [
+        { mainId: "metal_blocky",     subId: "mystery_hellcrown" },
+        { mainId: "metal_bombergun3",  subId: "devil_ordevil" },
+        { mainId: "metal_bombergun3",  subId: "mystery_snogyun2" }
+      ],
+      "metal_shield": [
+        { mainId: "metal_neoayaya", subId: "dragon_kiryu2" },
+        { mainId: "metal_neoayaya", subId: "metal_neoayaya" }
+      ],
+      "metal_gunsmash": [
+        { mainId: "metal_bombergun3",  subId: "animal_evilclaw" },
+        { mainId: "metal_neoayaya",    subId: "devil_maleki" },
+        { mainId: "metal_neoayaya",    subId: "insect_siper" },
+        { mainId: "metal_neoayaya",    subId: "animal_fakepongo" }
+      ],
+      "metal_minivulcan": [
+        { mainId: "metal_theunknown2", subId: "metal_theunknown2" },
+        { mainId: "metal_theunknown2", subId: "animal_malmon" }
+      ],
+      "metal_spiker": [
+        { mainId: "metal_shield", subId: "plant_sunflower" }
+      ],
+      "metal_plugnssocket": [
+        { mainId: "metal_lampnsocket", subId: "devil_neodevilst" }
+      ],
+      "metal_signalneon": [
+        { mainId: "metal_plugnssocket", subId: "metal_minivulcan" }
+      ],
+      "metal_bombergunmk2": [
+        { mainId: "metal_gunsmash3", subId: "mystery_neogokuma2" },
+        { mainId: "metal_gunsmash3", subId: "insect_killerzill2" }
+      ],
+      "metal_silverkun": [
+        { mainId: "metal_bombergunmk2", subId: "insect_siperous" }
+      ],
+      "metal_tweestonga": [
+        { mainId: "metal_spiker", subId: "metal_bombergunmk2" }
+      ],
+      "metal_infamous": [
+        { mainId: "metal_signalneon", subId: "mystery_giant2" }
+      ],
+      "metal_bluemetal": [
+        { mainId: "insect_siperous", subId: "metal_theunknown2" }
+      ],
+      "metal_neovulcan": [
+        { mainId: "metal_signalneon", subId: "metal_minivulcan" }
+      ],
+      "metal_gunsmashx": [
+        { mainId: "metal_bluemetal", subId: "metal_bombergunmk2" }
+      ],
+      "metal_speenity": [
+        { mainId: "insect_queensting", subId: "metal_silverkun2" }
+      ],
+      "metal_oldmetal": [
+        { mainId: "metal_bluemetal", subId: "insect_ivyzill" }
+      ],
+      "metal_purplesoul": [
+        { mainId: "metal_neovulcan", subId: "animal_supercat2" }
+      ],
+      "metal_amethyst": [
+        { mainId: "metal_bluemetal", subId: "animal_oldmagician" }
+      ],
+      "metal_darktongaa": [
+        { mainId: "metal_tweestonga2", subId: "insect_scorpasis" }
+      ],
+      "metal_hypeshield": [
+        { mainId: "metal_gunsmashx", subId: "bird_persona" },
+        { mainId: "metal_gunsmashx", subId: "mystery_shadowmagic" },
+        { mainId: "metal_neovulcan", subId: "bird_persona" },
+        { mainId: "metal_neovulcan", subId: "devil_qoomtra" }
+      ],
+      "metal_blacknity": [
+        { mainId: "metal_gunsmashx", subId: "animal_windgirl" },
+        { mainId: "metal_speenity",  subId: "bird_pioking" }
+      ],
+      "metal_helltoonga": [
+        { mainId: "metal_gunsmashx", subId: "dragon_rfairudo2" },
+        { mainId: "metal_gunsmashx", subId: "devil_stonefist" }
+      ],
+      "metal_neogreenmeta": [
+        { mainId: "metal_oldmetal3", subId: "plant_tinkerbell" }
+      ],
+      "metal_mixdestroyer": [
+        { mainId: "metal_blacknity",    subId: "mystery_debrisball2" },
+        { mainId: "metal_blacknity",    subId: "metal_groundrhino3" },
+        { mainId: "metal_neogreenmeta", subId: "metal_groundrhino3" }
+      ],
+      "metal_mechawarrior": [
+        { mainId: "metal_blacknity", subId: "insect_beetleknight" }
+      ],
+      "metal_debrisgameri": [
+        { mainId: "metal_darktongaa", subId: "bird_skyfirebird2" }
+      ],
+      "metal_eternity": [
+        { mainId: "metal_blacknity",  subId: "animal_pongo" },
+        { mainId: "metal_helltoonga", subId: "animal_cutiecat" },
+        { mainId: "metal_helltoonga", subId: "animal_pongo" }
+      ],
+      "metal_chargerhino": [
+        { mainId: "metal_groundrhino3", subId: "plant_ragemantys" }
+      ],
+      "metal_coldgunsmas": [
+        { mainId: "metal_debrisgameri", subId: "dragon_bluegarugon2" }
+      ],
+      "metal_fallensignal": [
+        { mainId: "metal_chargerhino3", subId: "dragon_hellfafa2" },
+        { mainId: "metal_eternity2",    subId: "mystery_souleater" }
+      ],
+      "metal_forgotten": [
+        { mainId: "metal_coldgunsmas2",  subId: "bird_duskdreamer" },
+        { mainId: "metal_fallensignal3", subId: "animal_kidmaro" }
+      ],
+      "metal_carnage": [
+        { mainId: "metal_coldgunsmas2",  subId: "mystery_newsnogyun" },
+        { mainId: "metal_fallensignal3", subId: "devil_gatetohell" }
+      ],
+      "metal_supermecha": [
+        { mainId: "metal_forgotten", subId: "bird_chargedwing2" }
+      ],
+      "metal_bluishmetal": [
+        { mainId: "metal_carnage3", subId: "plant_neosilmist" }
+      ],
+      "metal_mixdwhite": [
+        { mainId: "metal_carnage3",    subId: "animal_coldwind2" },
+        { mainId: "metal_supermecha",  subId: "animal_fallencutie" }
+      ],
+      "metal_lazychef": [
+        { mainId: "metal_forgotten", subId: "devil_neoskyaven2" }
+      ],
+      "metal_bluetreadsi": [
+        { mainId: "metal_mixdwhite", subId: "bird_ouranos" }
+      ],
+      "metal_neoeternity": [
+        { mainId: "metal_mixdwhite", subId: "dragon_poisonryu2" }
+      ],
+      "metal_lechef": [
+        { mainId: "metal_lazychef3", subId: "devil_neohellgate2" }
+      ],
+      "metal_eletrobunny": [
+        { mainId: "metal_lechef", subId: "animal_purplecow2" }
+      ],
+      "metal_bluetreadsii": [
+        { mainId: "metal_bluetreadsi", subId: "mystery_sadic" }
+      ],
+      "metal_newsoul": [
+        { mainId: "metal_bluetreadsii", subId: "mystery_newpersoz" }
+      ],
+      "metal_neofallensignal": [
+        { mainId: "metal_bluishmetal3", subId: "insect_grownninja" }
+      ],
+      "metal_neomixdwhite": [
+        { mainId: "metal_mixdwhite", subId: "metal_bluetreadsii" }
+      ],
+
+      /* ------------ DRAGON ------------ */
+      "dragon_boardgon": [
+        { mainId: "dragon_blazerrhino", subId: "animal_bluekime" },
+        { mainId: "dragon_blazerrhino", subId: "animal_wagstuff" }
+      ],
+      "dragon_armored": [
+        { mainId: "dragon_braki", subId: "metal_bombergun" },
+        { mainId: "dragon_braki", subId: "animal_greentravel" },
+        { mainId: "dragon_braki", subId: "bird_rockyrush" }
+      ],
+      "dragon_kiryu": [
+        { mainId: "dragon_sekishuryu", subId: "metal_bombergun" },
+        { mainId: "dragon_sekishuryu", subId: "animal_rhine" }
+      ],
+      "dragon_fairudo": [
+        { mainId: "dragon_sekishuryu", subId: "plant_wildballza" },
+        { mainId: "dragon_sekishuryu", subId: "mystery_neogokuma" }
+      ],
+      "dragon_loisy": [
+        { mainId: "dragon_scrash", subId: "devil_devilstone" }
+      ],
+      "dragon_wypin": [
+        { mainId: "dragon_sekishuryu", subId: "mystery_boxingtower" },
+        { mainId: "dragon_sekishuryu", subId: "plant_petitbush" }
+      ],
+      "dragon_rockyscrash": [
+        { mainId: "dragon_kiryu", subId: "mystery_binocchio" },
+        { mainId: "dragon_kiryu", subId: "mystery_neogokuma" }
+      ],
+      "dragon_fireduke": [
+        { mainId: "dragon_kiryu", subId: "metal_gunsmash" },
+        { mainId: "dragon_kiryu", subId: "bird_wingthunder" }
+      ],
+      "dragon_djbraki": [
+        { mainId: "dragon_fairudo", subId: "devil_neoordevil" },
+        { mainId: "dragon_fairudo", subId: "metal_theunknow" }
+      ],
+      "dragon_fairudojaun": [
+        { mainId: "dragon_scrash", subId: "animal_evilclaw" },
+        { mainId: "dragon_sekishuryu", subId: "insect_newdelcoi" }
+      ],
+      "dragon_drilldra": [
+        { mainId: "dragon_armored", subId: "dragon_fairudo" },
+        { mainId: "dragon_armored", subId: "bird_wingthunder" }
+      ],
+      "dragon_neosekishu": [
+        { mainId: "dragon_fairudo", subId: "animal_darktravel" }
+      ],
+      "dragon_blushmitra": [
+        { mainId: "dragon_djbraki", subId: "bird_jack" },
+        { mainId: "dragon_wypin",   subId: "animal_darktravel" }
+      ],
+      "dragon_infernoduke": [
+        { mainId: "dragon_drilldra", subId: "mystery_giant" },
+        { mainId: "dragon_fireduke", subId: "insect_killerzill" }
+      ],
+      "dragon_purpleqoon": [
+        { mainId: "dragon_fairudojaun", subId: "devil_frankeno1" }
+      ],
+      "dragon_punchdra": [
+        { mainId: "devil_onestep", subId: "devil_frankeno2" }
+      ],
+      "dragon_rfairudo": [
+        { mainId: "dragon_fairudojaun", subId: "mystery_mintmal" }
+      ],
+      "dragon_frozenrhino": [
+        { mainId: "dragon_infernoduke", subId: "mystery_xtbone" }
+      ],
+      "dragon_darkqoon": [
+        { mainId: "devil_frankeno3",  subId: "plant_dustyelder" },
+        { mainId: "dragon_purpleqoon", subId: "dragon_infernoduke" }
+      ],
+      "dragon_longhai": [
+        { mainId: "dragon_blushmitra", subId: "mystery_bloodshadow" },
+        { mainId: "dragon_purpleqoon", subId: "plant_petittenkaki" }
+      ],
+      "dragon_redlonghai": [
+        { mainId: "devil_bluesaruf", subId: "animal_fakepongo" },
+        { mainId: "dragon_punchdra",  subId: "mystery_bloodshadow" }
+      ],
+      "dragon_protodino": [
+        { mainId: "dragon_punchdra",   subId: "animal_supercat" },
+        { mainId: "dragon_purpleqoon", subId: "dragon_punchdra" }
+      ],
+      "dragon_bluegarugon": [
+        { mainId: "dragon_frozenrhino", subId: "metal_groundrhino" },
+        { mainId: "dragon_longhai",     subId: "insect_megahornz" }
+      ],
+      "dragon_youngdragon": [
+        { mainId: "dragon_darkqoon",    subId: "dragon_frozenrhino" },
+        { mainId: "dragon_frozenrhino", subId: "animal_thundertige" }
+      ],
+      "dragon_mechadino": [
+        { mainId: "dragon_protodino", subId: "insect_fairyfly" },
+        { mainId: "dragon_protodino", subId: "devil_gwisin" }
+      ],
+      "dragon_goldenduke": [
+        { mainId: "dragon_redlonghai", subId: "dragon_frozenrhino" },
+        { mainId: "bird_skyfirebird",  subId: "dragon_protodino" }
+      ],
+      "dragon_garugon": [
+        { mainId: "dragon_bluegarugon", subId: "plant_garlingz" }
+      ],
+      "dragon_hellfafa": [
+        { mainId: "dragon_protodino",   subId: "animal_thundertige" },
+        { mainId: "dragon_rfairudo",    subId: "dragon_longhai" },
+        { mainId: "dragon_youngdragon", subId: "mystery_debrisball" }
+      ],
+      "dragon_ancientdrag": [
+        { mainId: "dragon_mechadino",   subId: "animal_ragewags" },
+        { mainId: "dragon_youngdragon", subId: "dragon_goldenduke" },
+        { mainId: "dragon_youngdragon", subId: "insect_hellziller" }
+      ],
+      "dragon_fallengarug": [
+        { mainId: "dragon_garugon", subId: "metal_eternity" }
+      ],
+      "dragon_ragescrashh": [
+        { mainId: "dragon_ancientdrag", subId: "plant_debrisnauren" }
+      ],
+      "dragon_neofgarugon": [
+        { mainId: "dragon_fallengarug",  subId: "bird_fallenangel" },
+        { mainId: "dragon_ragescrashh",  subId: "animal_ragecat" }
+      ],
+      "dragon_voidduke": [
+        { mainId: "mystery_helleater", subId: "dragon_fallengarug" },
+        { mainId: "devil_neoskyaven",  subId: "dragon_ancientdrag" }
+      ],
+      "dragon_neofrozen": [
+        { mainId: "bird_chargedwing", subId: "animal_darkpongo" },
+        { mainId: "animal_coldwind",  subId: "dragon_ancientdrag" }
+      ],
+      "dragon_poisonryu": [
+        { mainId: "dragon_ragescrashh", subId: "plant_toxicwoman" }
+      ],
+      "dragon_silverduke": [
+        { mainId: "dragon_ragescrashh", subId: "plant_darkorchid" },
+        { mainId: "dragon_voidduke",    subId: "mystery_helleater" }
+      ],
+      "dragon_ragerhino": [
+        { mainId: "dragon_neofrozen",   subId: "animal_fallenncutie" },
+        { mainId: "dragon_neofgarugon", subId: "plant_fallenleaf" }
+      ],
+      "dragon_poisonqoon": [
+        { mainId: "dragon_ragerhino", subId: "animal_purplecow" }
+      ],
+      "dragon_neodevilgon": [
+        { mainId: "dragon_devilgon", subId: "devil_colddemon" }
+      ],
+      "dragon_yellowgarugon": [
+        { mainId: "dragon_ragerhino", subId: "devil_brdall" }
+      ],
+      "dragon_ragegarugon": [
+        { mainId: "dragon_yellowgarugon", subId: "devil_neohellgate" }
+      ]
+    };
+
+    /****************************************************
+     * LÓGICA DA APLICAÇÃO
+     ****************************************************/
+
+    function getRaceClass(race) {
+      return "race-" + race.toLowerCase();
+    }
+
+    function findHench(id) {
+      return HENCHS.find(h => h.id === id) || null;
+    }
+
+    function initUI() {
+      const raceFilter = document.getElementById("raceFilter");
+      const henchSelect = document.getElementById("henchSelect");
+      const searchInput = document.getElementById("searchInput");
+
+      const races = Array.from(new Set(HENCHS.map(h => h.race))).sort();
+      raceFilter.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = "all";
+      optAll.textContent = "Todas as raças";
+      raceFilter.appendChild(optAll);
+      races.forEach(r => {
+        const opt = document.createElement("option");
+        opt.value = r;
+        opt.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+        raceFilter.appendChild(opt);
+      });
+
+      function refreshHenchOptions() {
+        const race = raceFilter.value;
+        const term = searchInput.value.trim().toLowerCase();
+
+        const filtered = HENCHS
+          .filter(h => race === "all" || h.race === race)
+          .filter(h => !term || h.name.toLowerCase().includes(term))
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        henchSelect.innerHTML = "";
+        if (!filtered.length) {
+          const opt = document.createElement("option");
+          opt.textContent = "Nenhum hench encontrado";
+          opt.value = "";
+          henchSelect.appendChild(opt);
+          return;
+        }
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = "Selecione...";
+        henchSelect.appendChild(first);
+
+        filtered.forEach(h => {
+          const opt = document.createElement("option");
+          opt.value = h.id;
+          opt.textContent = `${h.name} (${h.race})`;
+          henchSelect.appendChild(opt);
+        });
+      }
+
+      raceFilter.addEventListener("change", () => {
+        refreshHenchOptions();
+        clearView();
+      });
+      searchInput.addEventListener("input", () => {
+        refreshHenchOptions();
+        clearView();
+      });
+      henchSelect.addEventListener("change", () => {
+        const id = henchSelect.value;
+        if (id) {
+          showHench(id);
+        } else {
+          clearView();
+        }
+      });
+
+      refreshHenchOptions();
+    }
+
+    function clearView() {
+      document.getElementById("infoCard").style.display = "none";
+      document.getElementById("treeCard").style.display = "none";
+    }
+
+    function showHench(id) {
+      const h = findHench(id);
+      const infoCard = document.getElementById("infoCard");
+      const treeCard = document.getElementById("treeCard");
+      const treeTitle = document.getElementById("treeTitle");
+      const treeSubtitle = document.getElementById("treeSubtitle");
+      const treeContainer = document.getElementById("treeContainer");
+
+      if (!h) {
+        clearView();
+        return;
+      }
+
+      infoCard.style.display = "block";
+      infoCard.innerHTML = `
+        <div class="card-header">
+          <div>
+            <div class="hench-name">${h.name}</div>
+            <div class="hench-meta">
+              <span class="race-badge ${getRaceClass(h.race)}">${h.race}</span>
+              &nbsp;ID: <code>${h.id}</code>
+            </div>
+          </div>
+          <span class="badge">Resumo</span>
+        </div>
+        <div style="font-size:13px;color:#9ca3af;">
+          Esse é o hench alvo. A árvore abaixo mostra cada receita como um bloco,
+          com os ingredientes (MAIN/SUB) e os desdobramentos até os henchs base.
+          Use o botão ao lado do nome para recolher ou expandir.
+        </div>
+      `;
+
+      treeCard.style.display = "block";
+      treeTitle.textContent = h.name;
+      treeSubtitle.innerHTML = `
+        Raça: <span class="race-badge ${getRaceClass(h.race)}">${h.race}</span>
+        &nbsp;&mdash;&nbsp;ID: <code>${h.id}</code>
+      `;
+
+      const visited = new Set();
+      const html = renderNode(id, visited, true);
+      treeContainer.innerHTML = html;
+      initTreeInteractions();
+    }
+
+    function renderNode(resultId, visited, isRoot = false) {
+      const h = findHench(resultId);
+      const raceClass = h ? getRaceClass(h.race) : "";
+      const nodeClass = isRoot ? "hench-node root-node" : "hench-node";
+
+      if (!h) {
+        return `
+          <div class="${nodeClass}" data-node-id="${resultId}">
+            <div class="hench-header">
+              <button class="toggle-btn" type="button" data-toggle="${resultId}">−</button>
+              <div class="hench-main">
+                <div class="hench-title-text">
+                  <span class="unknown">Hench desconhecido: ${resultId}</span>
+                </div>
+              </div>
+            </div>
+            <div class="hench-body">
+              <div class="hench-leaf">
+                <span class="hench-leaf-dot"></span>
+                Dados não cadastrados para este ID.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (visited.has(resultId)) {
+        return `
+          <div class="${nodeClass}" data-node-id="${resultId}">
+            <div class="hench-header">
+              <button class="toggle-btn" type="button" data-toggle="${resultId}">−</button>
+              <div class="hench-main">
+                <div class="hench-title-text">
+                  <span>${h.name}</span>
+                  <span class="race-badge ${raceClass}">${h.race}</span>
+                  <span class="hench-id">${h.id}</span>
+                </div>
+              </div>
+            </div>
+            <div class="hench-body">
+              <div class="hench-leaf">
+                <span class="hench-leaf-dot"></span>
+                já exibido acima (loop evitado)
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      visited.add(resultId);
+      const formulas = RECIPES[resultId];
+
+      if (!formulas || !formulas.length) {
+        return `
+          <div class="${nodeClass}" data-node-id="${resultId}">
+            <div class="hench-header">
+              <button class="toggle-btn" type="button" data-toggle="${resultId}">−</button>
+              <div class="hench-main">
+                <div class="hench-title-text">
+                  <span>${h.name}</span>
+                  <span class="race-badge ${raceClass}">${h.race}</span>
+                  <span class="hench-id">${h.id}</span>
+                </div>
+              </div>
+            </div>
+            <div class="hench-body">
+              <div class="hench-leaf">
+                <span class="hench-leaf-dot"></span>
+                Base (sem recipe conhecido)
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      let recipesHtml = "";
+      formulas.forEach((f, idx) => {
+        const main = findHench(f.mainId);
+        const sub  = findHench(f.subId);
+
+        const mainName = main ? main.name : f.mainId;
+        const subName  = sub  ? sub.name  : f.subId;
+        const mainRace = main ? main.race : "?";
+        const subRace  = sub  ? sub.race  : "?";
+
+        const mainRaceClass = main ? getRaceClass(main.race) : "";
+        const subRaceClass  = sub  ? getRaceClass(sub.race)  : "";
+
+        const mainChip = `
+          <div class="hench-chip chip-main">
+            <span class="chip-main-label">MAIN</span>
+            <span class="name">${mainName}</span>
+            <span class="race ${mainRaceClass}">${mainRace}</span>
+          </div>
+        `;
+
+        const subChip = `
+          <div class="hench-chip chip-sub">
+            <span class="chip-sub-label">SUB</span>
+            <span class="name">${subName}</span>
+            <span class="race ${subRaceClass}">${subRace}</span>
+          </div>
+        `;
+
+        recipesHtml += `
+          <div class="recipe-block">
+            <div class="recipe-header">
+              <span class="recipe-index">Recipe ${idx + 1}</span>
+              <span class="formula-text">Result ID: <code>${resultId}</code></span>
+            </div>
+            <div class="recipe-mainline">
+              ${mainChip}
+              <span class="recipe-operator">+</span>
+              ${subChip}
+              <span class="recipe-operator recipe-arrow">→</span>
+              <span class="hench-chip">
+                <span class="name">${h.name}</span>
+                <span class="race ${raceClass}">${h.race}</span>
+              </span>
+            </div>
+            <div class="recipe-children">
+              ${renderNode(f.mainId, new Set(visited), false)}
+              ${renderNode(f.subId,  new Set(visited), false)}
+            </div>
+          </div>
+        `;
+      });
+
+      return `
+        <div class="${nodeClass}" data-node-id="${resultId}">
+          <div class="hench-header">
+            <button class="toggle-btn" type="button" data-toggle="${resultId}">−</button>
+            <div class="hench-main">
+              <div class="hench-title-text">
+                <span>${h.name}</span>
+                <span class="race-badge ${raceClass}">${h.race}</span>
+                <span class="hench-id">${h.id}</span>
+              </div>
+            </div>
+          </div>
+          <div class="hench-body">
+            <div class="recipes-list">
+              ${recipesHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initTreeInteractions() {
+      const treeContainer = document.getElementById("treeContainer");
+      if (!treeContainer || treeContainer.dataset.bound === "1") return;
+
+      treeContainer.addEventListener("click", (event) => {
+        const btn = event.target.closest(".toggle-btn");
+        if (!btn) return;
+
+        const nodeId = btn.getAttribute("data-toggle");
+        const node = treeContainer.querySelector(`.hench-node[data-node-id="${nodeId}"]`);
+        if (!node) return;
+
+        const body = node.querySelector(".hench-body");
+        if (!body) return;
+
+        const isCollapsed = body.classList.toggle("collapsed");
+        btn.textContent = isCollapsed ? "+" : "−";
+      });
+
+      treeContainer.dataset.bound = "1";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initUI();
+    });
+  </script>
+</body>
+</html>
